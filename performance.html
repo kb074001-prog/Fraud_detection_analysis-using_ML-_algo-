@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Model Evaluation & Performance | DIAGNOSE AI{% endblock %}
+{% block page_title %}Model Performance & Metrics{% endblock %}
+{% block breadcrumb %}Performance Evaluation{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER -->
+<div class="glass-card" style="border-left: 4px solid var(--ham-green);">
+  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+    <div style="max-width: 800px;">
+      <span class="hero-badge" style="background: rgba(16, 185, 129, 0.15); color: #34D399; border-color: rgba(16, 185, 129, 0.3);">
+        <i data-lucide="check-circle-2" style="width: 14px; height: 14px;"></i> Held-Out Test Evaluation
+      </span>
+      <h2 style="font-size: 26px; margin: 8px 0 12px 0;">Official Model Evaluation Benchmark</h2>
+      <p style="color: var(--text-muted); font-size: 15px; line-height: 1.6;">
+        All performance metrics, classification scores, and confusion matrix counts below are computed strictly against the held-out test dataset ({{ metrics.test_samples }} samples, 20% stratified test split). Zero data leakage, 100% reproducible.
+      </p>
+    </div>
+    <div>
+      <span class="nav-stat-chip" style="font-size: 13px; padding: 8px 16px;">
+        <i data-lucide="database" style="width: 14px; height: 14px;"></i> {{ metrics.total_dataset_samples }} Total Corpus
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- KEY PERFORMANCE METRICS BENTO CARDS -->
+<div class="bento-grid bento-stats">
+  <!-- Accuracy -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-green">
+        <i data-lucide="target"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-good">
+        <i data-lucide="award" style="width: 12px; height: 12px;"></i> Top Tier
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Overall Accuracy</div>
+      <div class="stat-value" id="perfAccuracy">{{ metrics.accuracy }}%</div>
+    </div>
+    <div class="stat-footer-text">Correctly classified test instances</div>
+  </div>
+
+  <!-- Macro Precision -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-cyan">
+        <i data-lucide="crosshair"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-good">
+        <i data-lucide="check" style="width: 12px; height: 12px;"></i> High Fidelity
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Macro Precision</div>
+      <div class="stat-value" id="perfPrecision">{{ metrics.precision }}%</div>
+    </div>
+    <div class="stat-footer-text">Spam Precision: {{ metrics.classes.Spam.precision }}%</div>
+  </div>
+
+  <!-- Macro Recall -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-indigo">
+        <i data-lucide="scan"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-good">
+        <i data-lucide="shield-check" style="width: 12px; height: 12px;"></i> Sensitive
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Macro Recall</div>
+      <div class="stat-value" id="perfRecall">{{ metrics.recall }}%</div>
+    </div>
+    <div class="stat-footer-text">Spam Recall: {{ metrics.classes.Spam.recall }}%</div>
+  </div>
+
+  <!-- F1 Score -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-cyan">
+        <i data-lucide="award"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-good">
+        <i data-lucide="zap" style="width: 12px; height: 12px;"></i> Harmonic Mean
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Macro F1-Score</div>
+      <div class="stat-value" id="perfF1">{{ metrics.f1_score }}%</div>
+    </div>
+    <div class="stat-footer-text">Weighted F1: {{ metrics.weighted_f1 }}%</div>
+  </div>
+</div>
+
+<!-- CHARTS BENTO: Confusion Matrix & Comparison -->
+<div class="bento-grid bento-charts">
+  <!-- Confusion Matrix Heatmap -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Confusion Matrix Heatmap</h3>
+        <span class="card-subtitle">Empirical test breakdown: Actual vs Predicted across {{ metrics.test_samples }} test cases</span>
+      </div>
+      <span class="nav-stat-chip">
+        <i data-lucide="grid" style="width: 12px; height: 12px;"></i> N = {{ metrics.test_samples }}
+      </span>
+    </div>
+
+    <!-- Matrix Layout Grid -->
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0;">
+      <div class="confusion-matrix-grid">
+        <!-- Top Left Corner -->
+        <div class="cm-cell-header" style="color: var(--secondary);">ACTUAL \ PREDICTED</div>
+        <div class="cm-cell-header">PRED: HAM</div>
+        <div class="cm-cell-header">PRED: SPAM</div>
+
+        <!-- Row 1: Actual Ham -->
+        <div class="cm-cell-header">ACTUAL HAM</div>
+        <div class="cm-cell tn" title="{{ metrics.confusion_matrix.tn_label }}">
+          <span class="cm-val" style="color: #34D399;">{{ metrics.confusion_matrix.true_negative }}</span>
+          <span class="cm-lbl">True Negative (Ham)</span>
+        </div>
+        <div class="cm-cell fp" title="{{ metrics.confusion_matrix.fp_label }}">
+          <span class="cm-val" style="color: #F87171;">{{ metrics.confusion_matrix.false_positive }}</span>
+          <span class="cm-lbl">False Positive (Alert)</span>
+        </div>
+
+        <!-- Row 2: Actual Spam -->
+        <div class="cm-cell-header">ACTUAL SPAM</div>
+        <div class="cm-cell fn" title="{{ metrics.confusion_matrix.fn_label }}">
+          <span class="cm-val" style="color: #F87171;">{{ metrics.confusion_matrix.false_negative }}</span>
+          <span class="cm-lbl">False Negative (Miss)</span>
+        </div>
+        <div class="cm-cell tp" title="{{ metrics.confusion_matrix.tp_label }}">
+          <span class="cm-val" style="color: #818CF8;">{{ metrics.confusion_matrix.true_positive }}</span>
+          <span class="cm-lbl">True Positive (Spam)</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; font-size: 12px; color: var(--text-dim); text-align: center;">
+        False positive rate is exceptionally low (only {{ metrics.confusion_matrix.false_positive }} legitimate messages flagged as spam out of {{ metrics.classes.Ham.support }} hams).
+      </div>
+    </div>
+  </div>
+
+  <!-- Precision and Recall Comparison Bar Chart -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Precision vs Recall</h3>
+        <span class="card-subtitle">Per-class comparison</span>
+      </div>
+    </div>
+    <div class="chart-container-box">
+      <canvas id="precisionRecallChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- SECONDARY CHARTS & CLASSIFICATION REPORT TABLE -->
+<div class="bento-grid bento-charts">
+  <!-- Official Classification Report Table -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Detailed Classification Report</h3>
+        <span class="card-subtitle">Actual per-class performance derived from held-out test data</span>
+      </div>
+      <span class="model-badge">Scikit-learn Report</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1-Score</th>
+            <th>Support</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="badge-classification badge-spam">
+                <i data-lucide="alert-octagon" style="width: 12px; height: 12px;"></i> Spam
+              </span>
+            </td>
+            <td style="font-weight: 700; color: #fff;">{{ metrics.classes.Spam.precision }}%</td>
+            <td style="font-weight: 700; color: #fff;">{{ metrics.classes.Spam.recall }}%</td>
+            <td style="font-weight: 700; color: #fff;">{{ metrics.classes.Spam.f1_score }}%</td>
+            <td style="color: var(--text-dim);">{{ metrics.classes.Spam.support }}</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="badge-classification badge-ham">
+                <i data-lucide="check-circle-2" style="width: 12px; height: 12px;"></i> Ham (Legitimate)
+              </span>
+            </td>
+            <td style="font-weight: 700; color: #fff;">{{ metrics.classes.Ham.precision }}%</td>
+            <td style="font-weight: 700; color: #fff;">{{ metrics.classes.Ham.recall }}%</td>
+            <td style="font-weight: 700; color: #fff;">{{ metrics.classes.Ham.f1_score }}%</td>
+            <td style="color: var(--text-dim);">{{ metrics.classes.Ham.support }}</td>
+          </tr>
+          <tr style="border-top: 2px solid var(--border-slate);">
+            <td style="font-weight: 700; color: var(--secondary);">Macro Average</td>
+            <td style="font-weight: 700; color: var(--secondary);">{{ metrics.precision }}%</td>
+            <td style="font-weight: 700; color: var(--secondary);">{{ metrics.recall }}%</td>
+            <td style="font-weight: 700; color: var(--secondary);">{{ metrics.f1_score }}%</td>
+            <td style="color: var(--text-dim);">{{ metrics.test_samples }}</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700; color: var(--text-muted);">Weighted Average</td>
+            <td style="font-weight: 700; color: var(--text-muted);">{{ metrics.accuracy }}%</td>
+            <td style="font-weight: 700; color: var(--text-muted);">{{ metrics.accuracy }}%</td>
+            <td style="font-weight: 700; color: var(--text-muted);">{{ metrics.weighted_f1 }}%</td>
+            <td style="color: var(--text-dim);">{{ metrics.test_samples }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Model Performance Summary Radar / Doughnut -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Performance Summary</h3>
+        <span class="card-subtitle">Metric parity radar</span>
+      </div>
+    </div>
+    <div class="chart-container-box">
+      <canvas id="performanceRadarChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- MODEL ARCHITECTURE HYPERPARAMETERS BENTO -->
+<div class="glass-card">
+  <div class="card-header-bar">
+    <div class="card-title-group">
+      <h3 class="card-title">Trained Model Parameters & Metadata</h3>
+      <span class="card-subtitle">Hyperparameter specifications for complete transparency</span>
+    </div>
+    <span class="nav-stat-chip">
+      <i data-lucide="sliders" style="width: 12px; height: 12px;"></i> Alpha = {{ metrics.model_parameters.alpha }}
+    </span>
+  </div>
+
+  <div class="bento-grid bento-stats" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="math-term-card">
+      <div class="math-term-title">Classifier</div>
+      <div style="font-weight: 700; color: #fff; font-size: 14px;">{{ metrics.model_parameters.algorithm }}</div>
+      <span style="font-size: 11px; color: var(--text-dim);">Smoothing &alpha; = {{ metrics.model_parameters.alpha }}</span>
+    </div>
+
+    <div class="math-term-card">
+      <div class="math-term-title">Feature Representation</div>
+      <div style="font-weight: 700; color: #fff; font-size: 14px;">{{ metrics.model_parameters.vectorizer }}</div>
+      <span style="font-size: 11px; color: var(--text-dim);">Sublinear TF Scaling Enabled</span>
+    </div>
+
+    <div class="math-term-card">
+      <div class="math-term-title">N-Gram Range</div>
+      <div style="font-weight: 700; color: #fff; font-size: 14px;">Unigrams + Bigrams (1, 2)</div>
+      <span style="font-size: 11px; color: var(--text-dim);">Captures phrase contexts</span>
+    </div>
+
+    <div class="math-term-card">
+      <div class="math-term-title">Vocabulary Cap</div>
+      <div style="font-weight: 700; color: #fff; font-size: 14px;">{{ metrics.vocab_size }} Features</div>
+      <span style="font-size: 11px; color: var(--text-dim);">Optimized for memory & speed</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.DIAGNOSE_METRICS = {{ metrics | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

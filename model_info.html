@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Model Information & Theory | DIAGNOSE AI{% endblock %}
+{% block page_title %}Machine Learning Intelligence{% endblock %}
+{% block breadcrumb %}Model Information{% endblock %}
+
+{% block content %}
+<!-- INTRO BANNER -->
+<div class="glass-card" style="border-left: 4px solid var(--primary);">
+  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+    <div style="max-width: 800px;">
+      <span class="hero-badge" style="background: rgba(99, 102, 241, 0.15); color: #A5B4FC; border-color: rgba(99, 102, 241, 0.3);">
+        <i data-lucide="brain-circuit" style="width: 14px; height: 14px;"></i> Educational ML Architecture
+      </span>
+      <h2 style="font-size: 26px; margin: 8px 0 12px 0;">Multinomial Naive Bayes & TF-IDF Architecture</h2>
+      <p style="color: var(--text-muted); font-size: 15px; line-height: 1.6;">
+        Explore the rigorous mathematics, text feature representation, probabilistic foundations, and computational pipeline that power DIAGNOSE AI's real-time threat detection system.
+      </p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <a href="{{ url_for('performance') }}" class="btn-primary-action">
+        <i data-lucide="bar-chart-3" style="width: 16px; height: 16px;"></i>
+        <span>View Live Metrics</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ANIMATED VISUAL WORKFLOW DIAGRAM -->
+<div class="glass-card">
+  <div class="card-header-bar">
+    <div class="card-title-group">
+      <h3 class="card-title">End-to-End Prediction Pipeline Flow</h3>
+      <span class="card-subtitle">From raw unformatted message to calibrated probabilistic classification</span>
+    </div>
+    <span class="model-badge">Real-Time Ingestion Pipeline</span>
+  </div>
+
+  <div class="workflow-diagram-container">
+    <!-- Step 1 -->
+    <div class="workflow-node" title="Step 1: Ingestion of SMS or Email message">
+      <div class="workflow-node-icon">
+        <i data-lucide="mail"></i>
+      </div>
+      <span class="workflow-node-title">INPUT MESSAGE</span>
+      <span class="workflow-node-desc">Raw String Payload</span>
+    </div>
+
+    <div class="workflow-connector">
+      <i data-lucide="chevrons-right"></i>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="workflow-node" title="Step 2: Lowercasing, stripping special chars">
+      <div class="workflow-node-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--secondary);">
+        <i data-lucide="sparkles"></i>
+      </div>
+      <span class="workflow-node-title">TEXT CLEANING</span>
+      <span class="workflow-node-desc">Case & Accent Normalization</span>
+    </div>
+
+    <div class="workflow-connector">
+      <i data-lucide="chevrons-right"></i>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="workflow-node" title="Step 3: Splitting into word & bi-gram tokens">
+      <div class="workflow-node-icon" style="background: rgba(139, 92, 246, 0.15); color: var(--accent-purple);">
+        <i data-lucide="split"></i>
+      </div>
+      <span class="workflow-node-title">TOKENIZATION</span>
+      <span class="workflow-node-desc">Unigrams & Bigrams (1,2)</span>
+    </div>
+
+    <div class="workflow-connector">
+      <i data-lucide="chevrons-right"></i>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="workflow-node" title="Step 4: Term Frequency - Inverse Document Frequency">
+      <div class="workflow-node-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--primary);">
+        <i data-lucide="matrix"></i>
+      </div>
+      <span class="workflow-node-title">TF-IDF VECTORIZATION</span>
+      <span class="workflow-node-desc">6,000 Sparse Features</span>
+    </div>
+
+    <div class="workflow-connector">
+      <i data-lucide="chevrons-right"></i>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="workflow-node" title="Step 5: Naive Bayes conditional probability computation">
+      <div class="workflow-node-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--ham-green);">
+        <i data-lucide="binary"></i>
+      </div>
+      <span class="workflow-node-title">MULTINOMIAL NB</span>
+      <span class="workflow-node-desc">Log-Likelihood with &alpha;=0.15</span>
+    </div>
+
+    <div class="workflow-connector">
+      <i data-lucide="chevrons-right"></i>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="workflow-node" title="Step 6: Class assignment and calibrated probability">
+      <div class="workflow-node-icon" style="background: rgba(239, 68, 68, 0.15); color: var(--spam-red);">
+        <i data-lucide="shield-check"></i>
+      </div>
+      <span class="workflow-node-title">SPAM / HAM RESULT</span>
+      <span class="workflow-node-desc">Confidence & Probabilities</span>
+    </div>
+  </div>
+</div>
+
+<!-- MATHEMATICAL EXPLANATION OF BAYES THEOREM -->
+<div class="glass-card">
+  <div class="card-header-bar">
+    <div class="card-title-group">
+      <h3 class="card-title">Mathematical Foundation: Bayes' Theorem</h3>
+      <span class="card-subtitle">Probabilistic reasoning under conditional feature independence</span>
+    </div>
+    <span class="nav-stat-chip">
+      <i data-lucide="sigma" style="width: 14px; height: 14px;"></i> Closed-Form Solution
+    </span>
+  </div>
+
+  <p style="color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+    Bayes' theorem provides the mathematical framework for updating our belief in a hypothesis (that a message belongs to class \(C \in \{\text{Spam}, \text{Ham}\}\)) based on observed textual evidence \(X = (w_1, w_2, \dots, w_n)\).
+  </p>
+
+  <div class="math-formula-box">
+    <div class="math-formula">
+      P(C | X) = \frac{P(X | C) \times P(C)}{P(X)}
+    </div>
+    <span style="font-size: 12px; color: var(--secondary); margin-top: 8px; display: inline-block;">
+      Posterior Probability = (Likelihood &times; Prior) &divide; Evidence
+    </span>
+  </div>
+
+  <div class="math-explanation-grid">
+    <div class="math-term-card">
+      <div class="math-term-title">1. Prior Probability &mdash; P(C)</div>
+      <p class="math-term-desc">
+        The baseline probability that any random message in the corpus is Spam or Ham before observing any specific words. Calculated as the class frequency in the training data:
+        <br><strong style="color: #fff;">P(Spam) &approx; 12.4% &bull; P(Ham) &approx; 87.6%</strong>
+      </p>
+    </div>
+
+    <div class="math-term-card">
+      <div class="math-term-title">2. Likelihood &mdash; P(X | C)</div>
+      <p class="math-term-desc">
+        The probability of observing word sequence \(X\) given class \(C\). Under the <em>naive independence assumption</em>, this factorizes as the product of individual token probabilities:
+        <br><strong style="color: #fff;">P(X | C) = &prod; P(w<sub>i</sub> | C)<sup>f<sub>i</sub></sup></strong>
+      </p>
+    </div>
+
+    <div class="math-term-card">
+      <div class="math-term-title">3. Posterior Probability &mdash; P(C | X)</div>
+      <p class="math-term-desc">
+        The revised probability that the observed message belongs to class \(C\). The classifier computes posteriors for both classes and assigns the class with the maximum posterior (MAP decision rule).
+      </p>
+    </div>
+
+    <div class="math-term-card">
+      <div class="math-term-title">4. Conditional Probability with Laplace Smoothing</div>
+      <p class="math-term-desc">
+        To prevent zero-probability lockouts when encountering previously unseen words, additive smoothing (\(\alpha = 0.15\)) is applied:
+        <br><strong style="color: #fff;">P(w<sub>i</sub> | C) = (N<sub>wi,C</sub> + &alpha;) / (N<sub>C</sub> + &alpha; &times; |V|)</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- 8 DEEP DIVE EDUCATIONAL CARDS (BENTO) -->
+<div class="bento-grid bento-equal">
+  <!-- 1. Introduction to Spam Detection -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-cyan" style="width: 36px; height: 36px;">
+        <i data-lucide="shield" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">1. Introduction to Spam Detection</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      Unsolicited electronic messages (spam) threaten personal privacy, consume bandwidth, and frequently serve as delivery vectors for phishing and credential harvesting attacks. Automated NLP filtering separates legitimate user communication from predatory messages instantly.
+    </p>
+  </div>
+
+  <!-- 2. What is Naive Bayes? -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-indigo" style="width: 36px; height: 36px;">
+        <i data-lucide="sparkle" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">2. What is Naive Bayes?</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      Naive Bayes is a supervised generative probabilistic model. It earns the descriptor "naive" because it assumes every feature (word) is conditionally independent of every other feature given the class label, greatly reducing parameters while remaining remarkably effective.
+    </p>
+  </div>
+
+  <!-- 3. Multinomial Naive Bayes Algorithm -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-green" style="width: 36px; height: 36px;">
+        <i data-lucide="list-ordered" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">3. Multinomial Naive Bayes Algorithm</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      Unlike Bernoulli NB (which only records word presence/absence) or Gaussian NB (for continuous bell-curve features), Multinomial Naive Bayes is tailored for discrete multiset distributions such as word frequency and TF-IDF weighted values in documents.
+    </p>
+  </div>
+
+  <!-- 4. What is TF-IDF? -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-cyan" style="width: 36px; height: 36px;">
+        <i data-lucide="scale" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">4. What is TF-IDF?</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      TF-IDF combines Term Frequency (how frequently word appears in message) with Inverse Document Frequency (penalizing words common across all messages). It ensures informative keywords (e.g. "claim", "prize", "urgent") receive higher weights than generic filler.
+    </p>
+  </div>
+
+  <!-- 5. Text Preprocessing -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-indigo" style="width: 36px; height: 36px;">
+        <i data-lucide="filter" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">5. Text Preprocessing</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      Before statistical calculation, messages undergo lowercasing, unicode normalization, punctuation filtering, and removal of English stop-words ("the", "is", "at") to eliminate noise and reduce feature sparsity.
+    </p>
+  </div>
+
+  <!-- 6. Feature Extraction -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-green" style="width: 36px; height: 36px;">
+        <i data-lucide="database" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">6. Feature Extraction</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      Our pipeline extracts up to 6,000 informative unigram and bigram features with sublinear term-frequency scaling. This converts variable-length text strings into fixed-dimensional mathematical vectors ready for inference.
+    </p>
+  </div>
+
+  <!-- 7. Model Training -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-cyan" style="width: 36px; height: 36px;">
+        <i data-lucide="cpu" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">7. Model Training</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      Training computes the prior distributions and token conditional frequencies across 4,126 stratified training messages. Laplace smoothing parameter \(\alpha = 0.15\) ensures optimal calibration between true positive detection and false alarm avoidance.
+    </p>
+  </div>
+
+  <!-- 8. Prediction Process -->
+  <div class="glass-card">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+      <div class="stat-icon-box stat-icon-red" style="width: 36px; height: 36px;">
+        <i data-lucide="check-square" style="width: 18px; height: 18px;"></i>
+      </div>
+      <h4 style="font-size: 16px;">8. Prediction Process</h4>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      At inference time, the fitted pipeline applies log-sum calculations to prevent floating-point underflow. Log probabilities are converted back via normalized softmax into calibrated percentage probabilities for SPAM and HAM.
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | DIAGNOSE AI - Intelligent Spam Detection{% endblock %}
+{% block page_title %}AI Security Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<div class="dashboard-hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+      <span>Next-Gen Machine Learning Security</span>
+    </div>
+    <h2 class="hero-title">Welcome to DIAGNOSE AI</h2>
+    <p class="hero-subtitle">Intelligent protection against unwanted and suspicious messages. Powered by high-speed Multinomial Naive Bayes text classification.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('detection') }}" class="btn-primary-action">
+        <i data-lucide="scan-line" style="width: 16px; height: 16px;"></i>
+        <span>Analyze New Message</span>
+      </a>
+      <a href="{{ url_for('history') }}" class="btn-secondary-action">
+        <i data-lucide="clock-rewind" style="width: 16px; height: 16px;"></i>
+        <span>View Detection History</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-graphic">
+    <div class="cyber-shield-orbit">
+      <div class="cyber-shield-inner">
+        <i data-lucide="shield-check" style="width: 48px; height: 48px;"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DYNAMIC STATISTICS BENTO CARDS -->
+<div class="bento-grid bento-stats">
+  <!-- 1. Total Messages Analyzed -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-indigo">
+        <i data-lucide="mail-check"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-good">
+        <i data-lucide="activity" style="width: 12px; height: 12px;"></i> Real-time
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Total Messages Analyzed</div>
+      <div class="stat-value" id="statTotal">{{ stats.total_messages }}</div>
+    </div>
+    <div class="stat-footer-text">Verified through SQLite pipeline</div>
+  </div>
+
+  <!-- 2. Total Spam Detected -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-red">
+        <i data-lucide="shield-alert"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-alert">
+        <i data-lucide="alert-triangle" style="width: 12px; height: 12px;"></i> Filtered
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Total Spam Detected</div>
+      <div class="stat-value" id="statSpam" style="color: #F87171;">{{ stats.total_spam }}</div>
+    </div>
+    <div class="stat-footer-text">Flagged malicious or unsolicited</div>
+  </div>
+
+  <!-- 3. Legitimate Messages -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-green">
+        <i data-lucide="check-circle-2"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-good">
+        <i data-lucide="shield" style="width: 12px; height: 12px;"></i> Verified
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Legitimate Messages (Ham)</div>
+      <div class="stat-value" id="statHam" style="color: #34D399;">{{ stats.total_ham }}</div>
+    </div>
+    <div class="stat-footer-text">Passed security screening safely</div>
+  </div>
+
+  <!-- 4. Spam Detection Rate -->
+  <div class="glass-card stat-card">
+    <div class="stat-card-header">
+      <div class="stat-icon-box stat-icon-cyan">
+        <i data-lucide="percent"></i>
+      </div>
+      <span class="stat-trend-tag stat-trend-good">
+        <i data-lucide="trending-up" style="width: 12px; height: 12px;"></i> Ratio
+      </span>
+    </div>
+    <div>
+      <div class="stat-title">Spam Detection Rate</div>
+      <div class="stat-value" id="statRate">{{ stats.spam_rate }}%</div>
+    </div>
+    <div class="stat-footer-text">Ratio of threats to total volume</div>
+  </div>
+</div>
+
+<!-- CHARTS BENTO GRID -->
+<div class="bento-grid bento-charts">
+  <!-- Detection Activity Line Chart -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Detection Activity Timeline</h3>
+        <span class="card-subtitle">Real-time daily message scans from actual SQLite records</span>
+      </div>
+      <span class="nav-stat-chip">
+        <i data-lucide="calendar" style="width: 12px; height: 12px;"></i> Daily Trend
+      </span>
+    </div>
+    <div class="chart-container-box">
+      <canvas id="activityLineChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Spam vs Ham Doughnut Chart -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Spam vs Ham Breakdown</h3>
+        <span class="card-subtitle">Proportional threat ratio</span>
+      </div>
+    </div>
+    <div class="doughnut-box">
+      <canvas id="ratioDoughnutChart"></canvas>
+      <div class="doughnut-center-stat">
+        <span class="doughnut-center-val" id="doughnutCenterVal">{{ stats.total_messages }}</span>
+        <span class="doughnut-center-lbl">Total Logs</span>
+      </div>
+    </div>
+    <div class="custom-legend">
+      <div class="legend-item">
+        <span class="legend-dot" style="background: var(--ham-green); box-shadow: 0 0 8px var(--ham-green);"></span>
+        <span>Legitimate (Ham)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background: var(--spam-red); box-shadow: 0 0 8px var(--spam-red);"></span>
+        <span>Spam</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECONDARY BENTO: Bar Chart & Recent Activity -->
+<div class="bento-grid bento-charts">
+  <!-- Recent Activity Table -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Recent Detections</h3>
+        <span class="card-subtitle">The latest 5 messages evaluated by DIAGNOSE AI</span>
+      </div>
+      <a href="{{ url_for('history') }}" class="btn-text-action">
+        <span>View All History</span>
+        <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Message Preview</th>
+            <th>Classification</th>
+            <th>Confidence</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+        <tbody id="recentActivityTbody">
+          {% if recent %}
+            {% for item in recent %}
+            <tr>
+              <td>
+                <div class="message-preview-cell" title="{{ item.message }}">{{ item.message }}</div>
+              </td>
+              <td>
+                {% if item.prediction == 'SPAM' %}
+                <span class="badge-classification badge-spam">
+                  <i data-lucide="shield-alert" style="width: 12px; height: 12px;"></i> SPAM
+                </span>
+                {% else %}
+                <span class="badge-classification badge-ham">
+                  <i data-lucide="check-circle" style="width: 12px; height: 12px;"></i> NOT SPAM
+                </span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="confidence-bar-wrap">
+                  <span style="font-weight: 700; color: #fff;">{{ item.confidence }}%</span>
+                  <div class="mini-progress">
+                    <div class="mini-progress-fill {% if item.prediction == 'SPAM' %}spam{% else %}ham{% endif %}" style="width: {{ item.confidence }}%;"></div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-size: 12px; color: var(--text-dim);">
+                {{ item.created_at }}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="4" style="text-align: center; padding: 24px;">No messages analyzed yet. Use the analyzer to make your first scan!</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Classification Volume Bar Chart -->
+  <div class="glass-card">
+    <div class="card-header-bar">
+      <div class="card-title-group">
+        <h3 class="card-title">Classification Volume</h3>
+        <span class="card-subtitle">Actual counts comparison</span>
+      </div>
+    </div>
+    <div class="chart-container-box" style="height: 250px;">
+      <canvas id="volumeBarChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

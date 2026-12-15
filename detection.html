@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}AI Message Analyzer | DIAGNOSE AI{% endblock %}
+{% block page_title %}AI Message Analyzer{% endblock %}
+{% block breadcrumb %}Detect Spam{% endblock %}
+
+{% block content %}
+<div class="analyzer-container">
+  <!-- INPUT CARD -->
+  <div class="glass-card input-area-card">
+    <div class="input-header-row">
+      <div class="card-title-group">
+        <h3 class="card-title" style="font-size: 20px;">AI Message Analyzer</h3>
+        <span class="card-subtitle">Analyze your emails and SMS messages using intelligent machine learning.</span>
+      </div>
+
+      <!-- Sample Messages Buttons -->
+      <div class="sample-buttons-group">
+        <span style="font-size: 12px; font-weight: 600; color: var(--text-dim);">Try Samples:</span>
+        <button type="button" class="btn-sample btn-sample-spam" id="btnSampleSpam">
+          <i data-lucide="alert-triangle" style="width: 14px; height: 14px;"></i>
+          <span>Spam Example</span>
+        </button>
+        <button type="button" class="btn-sample btn-sample-ham" id="btnSampleHam">
+          <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
+          <span>Ham Example</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Message Input Textarea -->
+    <div class="textarea-wrapper">
+      <textarea
+        id="messageInput"
+        class="message-textarea"
+        rows="7"
+        placeholder="Paste your email or SMS message here for intelligent spam detection..."
+      ></textarea>
+    </div>
+
+    <!-- Textarea Toolbar & Footer -->
+    <div class="textarea-footer">
+      <div class="char-counter">
+        <span id="charCount">0</span> characters &bull; <span id="wordCount">0</span> words
+      </div>
+      <div class="textarea-actions">
+        <button type="button" class="btn-text-action" id="btnPasteClipboard">
+          <i data-lucide="clipboard-copy" style="width: 14px; height: 14px;"></i>
+          <span>Paste Clipboard</span>
+        </button>
+        <button type="button" class="btn-text-action" id="btnClearInput">
+          <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+          <span>Clear</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Analyze CTA -->
+    <button type="button" class="btn-analyze-large" id="btnAnalyze">
+      <i data-lucide="radar" style="width: 20px; height: 20px;"></i>
+      <span>Analyze Message</span>
+    </button>
+  </div>
+
+  <!-- AI SCANNING ANIMATION CARD (4-STAGE LOADING) -->
+  <div class="glass-card scanning-animation-card" id="scanningCard">
+    <div class="scanning-header">
+      <div class="scanning-title">
+        <div class="cyber-radar-spinner"></div>
+        <span>AI Threat Scanner Running</span>
+      </div>
+      <span class="nav-stat-chip" id="scanningPercent">0%</span>
+    </div>
+
+    <!-- Animated Progress Bar -->
+    <div class="scanning-progress-bar">
+      <div class="scanning-progress-fill" id="scanningProgressFill"></div>
+    </div>
+
+    <!-- 4 Scanning Stages -->
+    <div class="scanning-stages-grid">
+      <div class="stage-step" id="stageStep1">
+        <div class="stage-indicator-top">
+          <span class="stage-number">STAGE 01</span>
+          <i data-lucide="cpu" class="stage-icon"></i>
+        </div>
+        <span class="stage-text">1. Initializing AI Analyzer...</span>
+      </div>
+
+      <div class="stage-step" id="stageStep2">
+        <div class="stage-indicator-top">
+          <span class="stage-number">STAGE 02</span>
+          <i data-lucide="file-text" class="stage-icon"></i>
+        </div>
+        <span class="stage-text">2. Extracting Text Features...</span>
+      </div>
+
+      <div class="stage-step" id="stageStep3">
+        <div class="stage-indicator-top">
+          <span class="stage-number">STAGE 03</span>
+          <i data-lucide="binary" class="stage-icon"></i>
+        </div>
+        <span class="stage-text">3. Processing with Naive Bayes...</span>
+      </div>
+
+      <div class="stage-step" id="stageStep4">
+        <div class="stage-indicator-top">
+          <span class="stage-number">STAGE 04</span>
+          <i data-lucide="shield-check" class="stage-icon"></i>
+        </div>
+        <span class="stage-text">4. Generating Prediction...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREDICTION RESULT CARD -->
+  <div class="result-card-container" id="resultCardContainer">
+    <div class="glass-card result-card" id="resultCard">
+      <!-- Result Card Header -->
+      <div class="result-header">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div id="resultBadge">
+            <!-- Dynamically populated badge -->
+          </div>
+          <div>
+            <div style="font-size: 13px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Classification Output</div>
+            <div style="font-size: 22px; font-weight: 800; color: #fff;" id="resultTitle">SPAM DETECTED</div>
+          </div>
+        </div>
+
+        <div style="text-align: right;">
+          <div class="result-meta-id" id="resultMetaId">Record ID: #--</div>
+          <div style="font-size: 12px; color: var(--text-dim);" id="resultTimestamp">--:--:--</div>
+        </div>
+      </div>
+
+      <!-- Probability Visualization Bars (predict_proba) -->
+      <div class="probability-section">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 13px; font-weight: 700; color: #fff; text-transform: uppercase;">Confidence & Probabilities</span>
+          <span class="model-badge" id="confidenceBadge">Confidence: --%</span>
+        </div>
+
+        <!-- Spam Probability Bar -->
+        <div class="prob-row">
+          <div class="prob-label-row">
+            <span style="color: #F87171; display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="alert-octagon" style="width: 14px; height: 14px;"></i> SPAM Probability
+            </span>
+            <span style="color: #F87171; font-family: var(--font-heading); font-size: 16px;" id="spamProbText">0.00%</span>
+          </div>
+          <div class="prob-bar-track">
+            <div class="prob-bar-fill spam" id="spamProbBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Ham Probability Bar -->
+        <div class="prob-row">
+          <div class="prob-label-row">
+            <span style="color: #34D399; display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="check-circle-2" style="width: 14px; height: 14px;"></i> HAM (Legitimate) Probability
+            </span>
+            <span style="color: #34D399; font-family: var(--font-heading); font-size: 16px;" id="hamProbText">0.00%</span>
+          </div>
+          <div class="prob-bar-track">
+            <div class="prob-bar-fill ham" id="hamProbBar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exact Required Explanation -->
+      <div class="explanation-box">
+        <div class="explanation-title">
+          <i data-lucide="info" style="width: 13px; height: 13px; display: inline-block; vertical-align: middle;"></i>
+          System Diagnostic Assessment
+        </div>
+        <p class="explanation-text" id="explanationText">
+          DIAGNOSE AI analyzed the message using a trained Multinomial Naive Bayes model and classified it based on learned text patterns.
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="result-actions-row">
+        <button type="button" class="btn-secondary-action" id="btnCopyResult">
+          <i data-lucide="copy" style="width: 16px; height: 16px;"></i>
+          <span>Copy Result</span>
+        </button>
+
+        <button type="button" class="btn-secondary-action" id="btnDownloadReport">
+          <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+          <span>Download Report</span>
+        </button>
+
+        <button type="button" class="btn-primary-action" id="btnAnalyzeAnother">
+          <i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i>
+          <span>Analyze Another Message</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+{% endblock %}

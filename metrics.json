@@ -1,0 +1,58 @@
+{
+    "accuracy": 98.35,
+    "precision": 97.95,
+    "recall": 94.37,
+    "f1_score": 96.06,
+    "weighted_f1": 98.32,
+    "vocab_size": 6000,
+    "total_dataset_samples": 5158,
+    "train_samples": 4126,
+    "test_samples": 1032,
+    "total_spam": 642,
+    "total_ham": 4516,
+    "confusion_matrix": {
+        "matrix": [
+            [
+                901,
+                3
+            ],
+            [
+                14,
+                114
+            ]
+        ],
+        "true_negative": 901,
+        "false_positive": 3,
+        "false_negative": 14,
+        "true_positive": 114,
+        "tn_label": "Legitimate (Ham) classified as Ham",
+        "fp_label": "Legitimate (Ham) classified as Spam (False Alarm)",
+        "fn_label": "Spam classified as Ham (Missed Spam)",
+        "tp_label": "Spam classified as Spam (Caught Spam)"
+    },
+    "classes": {
+        "Spam": {
+            "precision": 97.44,
+            "recall": 89.06,
+            "f1_score": 93.06,
+            "support": 128
+        },
+        "Ham": {
+            "precision": 98.47,
+            "recall": 99.67,
+            "f1_score": 99.07,
+            "support": 904
+        }
+    },
+    "model_parameters": {
+        "algorithm": "Multinomial Naive Bayes",
+        "alpha": 0.15,
+        "vectorizer": "TF-IDF Vectorizer",
+        "ngram_range": [
+            1,
+            2
+        ],
+        "max_features": 6000,
+        "sublinear_tf": true
+    }
+}

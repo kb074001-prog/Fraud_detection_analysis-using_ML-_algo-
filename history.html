@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+
+{% block title %}Detection History | DIAGNOSE AI{% endblock %}
+{% block page_title %}Detection History & Audit Log{% endblock %}
+{% block breadcrumb %}History Log{% endblock %}
+
+{% block content %}
+<!-- CONTROLS & SEARCH BAR -->
+<div class="glass-card">
+  <div class="card-header-bar" style="margin-bottom: 16px;">
+    <div class="card-title-group">
+      <h3 class="card-title">Threat Audit Records</h3>
+      <span class="card-subtitle">Search, filter, and inspect previously analyzed messages</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <button type="button" class="btn-text-action" id="btnRefreshHistory" title="Refresh Table">
+        <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+        <span>Refresh</span>
+      </button>
+
+      <button type="button" class="btn-sample btn-sample-spam" id="btnClearAllHistory">
+        <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+        <span>Clear All History</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="history-controls-bar">
+    <!-- Live Search -->
+    <div class="search-input-wrap">
+      <i data-lucide="search" class="search-icon-inside" style="width: 16px; height: 16px;"></i>
+      <input
+        type="text"
+        id="historySearchInput"
+        placeholder="Search keywords in messages (e.g. prize, urgent, meeting)..."
+      />
+    </div>
+
+    <!-- Filter Buttons (All / Spam / Ham) -->
+    <div class="filter-button-group">
+      <button type="button" class="btn-filter active" data-filter="all">All Messages</button>
+      <button type="button" class="btn-filter" data-filter="spam">Spam Only</button>
+      <button type="button" class="btn-filter" data-filter="ham">Ham (Legitimate)</button>
+    </div>
+
+    <!-- Sort Dropdown -->
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 12px; color: var(--text-dim); font-weight: 600;">Sort:</span>
+      <select id="sortOrderSelect" style="background: rgba(11, 17, 32, 0.8); border: 1px solid var(--border-slate); color: #fff; padding: 7px 12px; border-radius: var(--radius-sm); font-size: 13px; outline: none; cursor: pointer;">
+        <option value="DESC">Newest First</option>
+        <option value="ASC">Oldest First</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <table class="custom-table" id="historyTable">
+      <thead>
+        <tr>
+          <th style="width: 70px;">ID</th>
+          <th>Message Preview</th>
+          <th style="width: 130px;">Classification</th>
+          <th style="width: 140px;">Confidence</th>
+          <th style="width: 110px;">Date</th>
+          <th style="width: 90px;">Time</th>
+          <th style="width: 110px; text-align: center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="historyTbody">
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 30px;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+              <div class="cyber-radar-spinner" style="width: 18px; height: 18px;"></div>
+              <span>Loading detection history from SQLite...</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination Controls -->
+  <div class="pagination-container">
+    <div style="font-size: 13px; color: var(--text-muted);" id="paginationInfo">
+      Showing 0 to 0 of 0 entries
+    </div>
+
+    <div class="pagination-pages" id="paginationPages">
+      <!-- Generated via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- FULL MESSAGE VIEW MODAL TEMPLATE (Embedded into appModal) -->
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let currentPage = 1;
+  let currentFilter = 'all';
+  let currentSearch = '';
+  let currentSort = 'DESC';
+  const pageLimit = 10;
+
+  async function loadHistory(page = 1) {
+    currentPage = page;
+    const tbody = document.getElementById('historyTbody');
+    const paginationInfo = document.getElementById('paginationInfo');
+    const paginationPages = document.getElementById('paginationPages');
+
+    let url = `/api/history?page=${page}&limit=${pageLimit}&sort=${currentSort}`;
+    if (currentSearch.trim()) {
+      url += `&search=${encodeURIComponent(currentSearch.trim())}`;
+    }
+    if (currentFilter !== 'all') {
+      url += `&filter=${encodeURIComponent(currentFilter)}`;
+    }
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (!data.success) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#F87171; padding:24px;">Failed to load records: ${data.error}</td></tr>`;
+        return;
+      }
+
+      const records = data.records;
+      const total = data.total;
+      const totalPages = data.total_pages;
+
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 48px 16px;">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-dim);">
+                <i data-lucide="inbox" style="width: 42px; height: 42px; color: var(--text-dim);"></i>
+                <div style="font-size: 16px; font-weight: 600; color: var(--text-muted);">No records found</div>
+                <div style="font-size: 13px;">Try adjusting your search keywords or filter settings.</div>
+              </div>
+            </td>
+          </tr>
+        `;
+        paginationInfo.textContent = 'Showing 0 to 0 of 0 entries';
+        paginationPages.innerHTML = '';
+        lucide.createIcons();
+        return;
+      }
+
+      const startIdx = (page - 1) * pageLimit + 1;
+      const endIdx = Math.min(page * pageLimit, total);
+      paginationInfo.textContent = `Showing ${startIdx} to ${endIdx} of ${total} entries`;
+
+      let html = '';
+      records.forEach(r => {
+        const isSpam = (r.prediction === 'SPAM');
+        const badgeClass = isSpam ? 'badge-spam' : 'badge-ham';
+        const badgeIcon = isSpam ? 'alert-triangle' : 'check-circle';
+        const badgeText = isSpam ? 'SPAM' : 'NOT SPAM';
+
+        let dateStr = '--';
+        let timeStr = '--';
+        if (r.created_at) {
+          const parts = r.created_at.split(' ');
+          dateStr = parts[0] || '--';
+          timeStr = parts[1] || '--';
+        }
+
+        // Escape HTML to prevent XSS
+        const escapedMsg = escapeHtml(r.message);
+
+        html += `
+          <tr data-record-id="${r.id}">
+            <td style="font-family: monospace; color: var(--secondary); font-weight: 600;">#${r.id}</td>
+            <td>
+              <div class="message-preview-cell" title="${escapedMsg}">${escapedMsg}</div>
+            </td>
+            <td>
+              <span class="badge-classification ${badgeClass}">
+                <i data-lucide="${badgeIcon}" style="width: 12px; height: 12px;"></i> ${badgeText}
+              </span>
+            </td>
+            <td>
+              <div class="confidence-bar-wrap">
+                <span style="font-weight: 700; color: #fff;">${r.confidence}%</span>
+                <div class="mini-progress">
+                  <div class="mini-progress-fill ${isSpam ? 'spam' : 'ham'}" style="width: ${r.confidence}%;"></div>
+                </div>
+              </div>
+            </td>
+            <td style="font-size: 12px; color: var(--text-muted);">${dateStr}</td>
+            <td style="font-size: 12px; color: var(--text-dim);">${timeStr}</td>
+            <td style="text-align: center;">
+              <div class="action-btn-group" style="justify-content: center;">
+                <button type="button" class="btn-table-action" title="View Full Message" onclick="viewRecordModal(${r.id}, '${escapeForJs(r.message)}', '${r.prediction}', ${r.spam_probability}, ${r.ham_probability}, ${r.confidence}, '${r.created_at}')">
+                  <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button type="button" class="btn-table-action" title="Copy Message Text" onclick="copyTextToClipboard('${escapeForJs(r.message)}')">
+                  <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button type="button" class="btn-table-action delete" title="Delete Record" onclick="confirmDeleteRecord(${r.id})">
+                  <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+
+      // Render pagination buttons
+      renderPagination(page, totalPages);
+      lucide.createIcons();
+
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#F87171; padding:24px;">Network Error: ${err.message}</td></tr>`;
+    }
+  }
+
+  function renderPagination(current, total) {
+    const container = document.getElementById('paginationPages');
+    if (total <= 1) {
+      container.innerHTML = '';
+      return;
+    }
+
+    let buttons = '';
+    // Previous button
+    buttons += `
+      <button type="button" class="btn-page" ${current <= 1 ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''} onclick="loadHistory(${current - 1})">
+        &laquo;
+      </button>
+    `;
+
+    // Pages
+    for (let p = 1; p <= total; p++) {
+      if (p === 1 || p === total || (p >= current - 1 && p <= current + 1)) {
+        buttons += `
+          <button type="button" class="btn-page ${p === current ? 'active' : ''}" onclick="loadHistory(${p})">
+            ${p}
+          </button>
+        `;
+      } else if (p === current - 2 || p === current + 2) {
+        buttons += `<span style="padding: 0 4px; color: var(--text-dim);">&hellip;</span>`;
+      }
+    }
+
+    // Next button
+    buttons += `
+      <button type="button" class="btn-page" ${current >= total ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''} onclick="loadHistory(${current + 1})">
+        &raquo;
+      </button>
+    `;
+
+    container.innerHTML = buttons;
+  }
+
+  function viewRecordModal(id, msg, pred, spamP, hamP, conf, time) {
+    const isSpam = (pred === 'SPAM');
+    const badgeHtml = isSpam
+      ? `<span class="badge-classification badge-spam">SPAM</span>`
+      : `<span class="badge-classification badge-ham">NOT SPAM</span>`;
+
+    const bodyHtml = `
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-weight: 700; color: #fff;">Record #${id}</span>
+          ${badgeHtml}
+        </div>
+        <div style="background: rgba(11, 17, 32, 0.85); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 14px; color: #E2E8F0; font-size: 14px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6;">${escapeHtml(msg)}</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;">
+          <div style="background: rgba(17, 24, 39, 0.6); padding: 10px; border-radius: 8px;">
+            <div style="color: var(--text-dim); font-size: 11px;">SPAM PROBABILITY</div>
+            <div style="font-weight: 700; color: #F87171; font-size: 16px;">${spamP}%</div>
+          </div>
+          <div style="background: rgba(17, 24, 39, 0.6); padding: 10px; border-radius: 8px;">
+            <div style="color: var(--text-dim); font-size: 11px;">HAM PROBABILITY</div>
+            <div style="font-weight: 700; color: #34D399; font-size: 16px;">${hamP}%</div>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: var(--text-dim); text-align: right;">Logged At: ${time}</div>
+      </div>
+    `;
+
+    showAppModal(`Message Detail (#${id})`, bodyHtml, null, null, false);
+  }
+
+  function confirmDeleteRecord(id) {
+    showAppModal(
+      'Delete Record Confirmation',
+      `Are you sure you want to permanently delete record #${id} from detection history? This action cannot be undone.`,
+      async () => {
+        try {
+          const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.success) {
+            showToast(`Record #${id} deleted successfully.`, 'success');
+            loadHistory(currentPage);
+          } else {
+            showToast(data.error || 'Failed to delete record.', 'error');
+          }
+        } catch (e) {
+          showToast(`Network error: ${e.message}`, 'error');
+        }
+      },
+      'Delete Record'
+    );
+  }
+
+  // Clear All History Button
+  document.getElementById('btnClearAllHistory').addEventListener('click', () => {
+    showAppModal(
+      'Clear All Detection History',
+      'Are you sure you want to delete ALL detection history records from the SQLite database? This will permanently wipe all logs.',
+      async () => {
+        try {
+          const res = await fetch('/api/history', { method: 'DELETE' });
+          const data = await res.json();
+          if (data.success) {
+            showToast('All detection history has been cleared.', 'success');
+            loadHistory(1);
+          } else {
+            showToast(data.error || 'Failed to clear history.', 'error');
+          }
+        } catch (e) {
+          showToast(`Network error: ${e.message}`, 'error');
+        }
+      },
+      'Clear All History'
+    );
+  });
+
+  // Filter buttons
+  document.querySelectorAll('.btn-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      loadHistory(1);
+    });
+  });
+
+  // Live search debouncing
+  let searchTimer = null;
+  document.getElementById('historySearchInput').addEventListener('input', (e) => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      currentSearch = e.target.value;
+      loadHistory(1);
+    }, 300);
+  });
+
+  // Sort dropdown
+  document.getElementById('sortOrderSelect').addEventListener('change', (e) => {
+    currentSort = e.target.value;
+    loadHistory(1);
+  });
+
+  // Refresh
+  document.getElementById('btnRefreshHistory').addEventListener('click', () => {
+    showToast('Refreshing detection history...', 'success');
+    loadHistory(currentPage);
+  });
+
+  // Helpers
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function escapeForJs(str) {
+    if (!str) return '';
+    return str
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, '\\n')
+      .replace(/\r/g, '');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadHistory(1);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DIAGNOSE AI | AI-Powered Spam & Legitimate Message Detection{% endblock %}</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar" id="appSidebar">
+      <!-- Sidebar Brand Header -->
+      <div class="sidebar-header">
+        <div class="brand-icon-wrap">
+          <i data-lucide="shield-alert"></i>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">DIAGNOSE AI</span>
+          <span class="brand-tagline">Detect Spam. Stay Secure.</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <span class="nav-label">Core Platform</span>
+        
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('detection') }}" class="nav-link {% if active_page == 'detection' %}active{% endif %}">
+          <i data-lucide="radar"></i>
+          <span>Detect Spam</span>
+        </a>
+
+        <span class="nav-label">Intelligence</span>
+
+        <a href="{{ url_for('model_info') }}" class="nav-link {% if active_page == 'model-info' %}active{% endif %}">
+          <i data-lucide="book-open-check"></i>
+          <span>Model Information</span>
+        </a>
+
+        <a href="{{ url_for('performance') }}" class="nav-link {% if active_page == 'performance' %}active{% endif %}">
+          <i data-lucide="line-chart"></i>
+          <span>Model Performance</span>
+        </a>
+
+        <span class="nav-label">Archive & Config</span>
+
+        <a href="{{ url_for('history') }}" class="nav-link {% if active_page == 'history' %}active{% endif %}">
+          <i data-lucide="history"></i>
+          <span>Detection History</span>
+        </a>
+
+        <a href="{{ url_for('settings') }}" class="nav-link {% if active_page == 'settings' %}active{% endif %}">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Status Footer -->
+      <div class="sidebar-footer">
+        <div class="system-status-card">
+          <div class="status-row">
+            <span class="status-label">System Status</span>
+            <div class="status-indicator">
+              <span class="pulse-dot"></span>
+              <span style="color: var(--ham-green);">Online</span>
+            </div>
+          </div>
+          <div class="status-row">
+            <span class="status-label">AI Model</span>
+            <span class="model-badge">MultinomialNB Trained</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">Engine Version</span>
+            <span style="color: var(--text-dim); font-size: 11px;">v2.4.0 SaaS</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+      <!-- TOP NAVBAR -->
+      <header class="top-navbar">
+        <div class="nav-left">
+          <button class="mobile-toggle-btn" id="sidebarToggle" aria-label="Toggle Sidebar">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="breadcrumb-area">
+            <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            <div class="breadcrumb">
+              <span>DIAGNOSE AI</span>
+              <i data-lucide="chevron-right" style="width: 12px; height: 12px;"></i>
+              <span>{% block breadcrumb %}Platform Overview{% endblock %}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-right">
+          <div class="nav-stat-chip">
+            <i data-lucide="cpu" style="width: 14px; height: 14px;"></i>
+            <span>98.35% Accuracy</span>
+          </div>
+
+          <a href="{{ url_for('detection') }}" class="btn-primary-action">
+            <i data-lucide="scan-line" style="width: 16px; height: 16px;"></i>
+            <span>Analyze Message</span>
+          </a>
+
+          <button class="nav-icon-btn" id="btnNotifications" title="System Notifications">
+            <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+            <span class="nav-icon-badge"></span>
+          </button>
+
+          <a href="{{ url_for('settings') }}" class="nav-icon-btn" title="AI Security Profile">
+            <i data-lucide="shield-check" style="width: 18px; height: 18px; color: var(--secondary);"></i>
+          </a>
+        </div>
+      </header>
+
+      <!-- CONTENT BODY -->
+      <main class="content-area">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- GENERIC CONFIRMATION / VIEW MODAL -->
+  <div class="modal-overlay" id="appModalOverlay">
+    <div class="modal-content" id="appModalContent">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Notice</h3>
+        <button class="modal-close-btn" id="modalCloseBtn">
+          <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        Content goes here.
+      </div>
+      <div class="modal-actions" id="modalActions">
+        <button class="btn-secondary-action" id="modalCancelBtn">Cancel</button>
+        <button class="btn-primary-action" id="modalConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global JavaScript -->
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
